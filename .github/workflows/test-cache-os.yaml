@@ -47,22 +47,33 @@ jobs:
         run: |
           echo Parsed language name: ${{ steps.lts-unified-name.outputs.parsed_product_name }}
 
+      - name: Print the unified name and echo cache key and cached file into environment
+        shell: bash
+        run: |
+          echo Parsed language name: ${{ steps.lts-unified-name.outputs.parsed_product_name }}
+          echo "CACHE_PATH=${{ github.workspace }}/.cache/${{ fromJSON(steps.lts-unified-name.outputs.parsed_category) }}-${{ fromJSON(steps.lts-unified-name.outputs.parsed_product_name) }}-3.json" >> $GITHUB_ENV
+          echo "CACHE_KEY=lts-versions-${{ fromJSON(steps.lts-unified-name.outputs.parsed_category) }}-${{ fromJSON(steps.lts-unified-name.outputs.parsed_product_name) }}-3" >> $GITHUB_ENV
+
       - name: Restore cache
         id: lts-cache
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
         with:
-          path: ${{ github.workspace }}/.cache/${{ fromJSON(steps.lts-unified-name.outputs.parsed_category) }}-${{ fromJSON(steps.lts-unified-name.outputs.parsed_product_name) }}-3.json
-          key: lts-versions-${{ fromJSON(steps.lts-unified-name.outputs.parsed_category) }}-${{ fromJSON(steps.lts-unified-name.outputs.parsed_product_name) }}-3
+          path: ${{ env.CACHE_PATH }}
+          key: ${{ env.CACHE_KEY }}
 
       - name: Check for cache age
         id: cache-age
         run: ./get-lts-versions -write_to_gha=true -get_file_age=${{ github.workspace }}/.cache/${{ fromJSON(steps.lts-unified-name.outputs.parsed_category) }}-${{ fromJSON(steps.lts-unified-name.outputs.parsed_product_name) }}-3.json
 
-      - name: Check if cache is older than 7 days
+      - name: Delete cache if it is older than 7 days
         if: ${{ steps.cache-age.outputs.cache_file_age > 7 }}
         id: is-cache-older-than-seven
         shell: bash
-        run: printf "Cache is older than 7 days for ${{ steps.lts-unified-name.outputs.parsed_product_name }} - ${{ steps.cache-age.outputs.cache_file_age }}"
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          printf "Cache is older than 7 days for ${{ steps.lts-unified-name.outputs.parsed_product_name }} - ${{ steps.cache-age.outputs.cache_file_age }}"
+          gh cache delete cache ${{ env.CACHE_KEY }}
 
       - name: Check if cache is 0 (newly created or if does not exist at time of run)
         if: ${{ steps.cache-age.outputs.cache_file_age == 0 }}
@@ -70,9 +81,9 @@ jobs:
         shell: bash
         run: printf "Cache age for ${{ steps.lts-unified-name.outputs.parsed_product_name }} is ${{ steps.cache-age.outputs.cache_file_age }}"
 
-      - name: Print cache age
-        shell: bash
-        run: printf "Cache age - ${{ steps.cache-age.outputs.cache_file_age }}"
+      # - name: Print cache age
+      #   shell: bash
+      #   run: printf "Cache age - ${{ steps.cache-age.outputs.cache_file_age }}"
 
       - name: Check for .cache dir and created file
         run: |
@@ -84,16 +95,14 @@ jobs:
         id: cache-renew
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          gh cache delete lts-versions-${{ fromJSON(steps.lts-unified-name.outputs.parsed_category) }}-${{ fromJSON(steps.lts-unified-name.outputs.parsed_product_name) }}-3
-          ./get-lts-versions -cache_renew=true -category=${{ env.category }} -product_name=${{ steps.lts-unified-name.outputs.parsed_product_name }} -versions=3
+        run: ./get-lts-versions -cache_renew=true -category=${{ env.category }} -product_name=${{ steps.lts-unified-name.outputs.parsed_product_name }} -versions=3
 
       - name: Save cache
         if: ${{ steps.cache-age.outputs.cache_file_age > 7 || steps.cache-age.outputs.cache_file_age == 0 }}
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
         with:
-          path: ${{ github.workspace }}/.cache/${{ fromJSON(steps.lts-unified-name.outputs.parsed_category) }}-${{ fromJSON(steps.lts-unified-name.outputs.parsed_product_name) }}-3.json
-          key: lts-versions-${{ fromJSON(steps.lts-unified-name.outputs.parsed_category) }}-${{ fromJSON(steps.lts-unified-name.outputs.parsed_product_name) }}-3
+          path: ${{ env.CACHE_PATH }}
+          key: ${{ env.CACHE_KEY }}
 
 
   fetch-caches:
