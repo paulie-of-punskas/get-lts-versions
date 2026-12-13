@@ -82,6 +82,8 @@ runs:
     - name: Delete cache if it is older than 7 days
       if: ${{ steps.lts-cache.outputs.cache-hit == 'true' && steps.cache-age.outputs.cache_file_age > 7 }}
       shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
       run: |
         printf "Cache is older than 7 days for ${{ steps.lts-unified-name.outputs.parsed_product_name }} - ${{ steps.cache-age.outputs.cache_file_age }}. It will be renewed."
         gh cache delete lts-versions-${{ fromJSON(steps.lts-unified-name.outputs.parsed_category) }}-${{ fromJSON(steps.lts-unified-name.outputs.parsed_product_name) }}-${{ inputs.versions_to_fetch }}
