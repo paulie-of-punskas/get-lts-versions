@@ -1,4 +1,4 @@
-name: Check for language updates
+name: CI - check for language updates
 description: Workflow checks if new languages were added to EOL API
 
 on:

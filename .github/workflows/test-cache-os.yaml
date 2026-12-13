@@ -7,6 +7,7 @@ on:
       - 'go.mod'
       - 'get-lts-versions'
       - '.github/workflows/test-cache-os.yaml'
+      - '.github/workflows/scripts/check_caches.js'
   workflow_dispatch:
 
 permissions:
@@ -80,10 +81,6 @@ jobs:
         id: is-cache-age-0
         shell: bash
         run: printf "Cache age for ${{ steps.lts-unified-name.outputs.parsed_product_name }} is ${{ steps.cache-age.outputs.cache_file_age }}"
-
-      # - name: Print cache age
-      #   shell: bash
-      #   run: printf "Cache age - ${{ steps.cache-age.outputs.cache_file_age }}"
 
       - name: Check for .cache dir and created file
         run: |
