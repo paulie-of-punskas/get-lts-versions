@@ -1,7 +1,7 @@
 export async function getCaches() {
-    const response = await fetch(`https://api.github.com/repos/${{ process.env.GH_REPO }}/actions/caches`, {
+    const response = await fetch(`https://api.github.com/repos/${process.env.GH_REPO}/actions/caches`, {
         headers: {
-            Authorization: `Bearer ${{ process.env.GH_REPO }}`,
+            Authorization: `Bearer ${process.env.GH_REPO}`,
             "X-GitHub-Api-Version": "2022-11-28",
         },
     });
