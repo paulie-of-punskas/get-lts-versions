@@ -4,7 +4,7 @@ description: Workflow checks if new languages were added to EOL API
 on:
   push:
     paths:
-      - '.github/workflows/check-for-new-products.yaml'
+      - '.github/workflows/ci-check-for-new-products.yaml'
   workflow_dispatch:
   schedule:
     - cron: "0 18 * * *"
