@@ -29,14 +29,13 @@ jobs:
             const scriptsNewProducts = require('.github/workflows/scripts/check_for_new_products.js');
 
             const urlResponse = await scriptsUtils.sendGetRequestToURL("https://endoflife.date/api/v1/products/");
-            const eolData = await scriptsNewProducts.getAllEOLProducts();
 
-            if (!Array.isArray(eolData.result) || eolData.result.length === 0) {
+            if (!Array.isArray(urlResponse.result) || urlResponse.result.length === 0) {
               throw new Error("Could not fetch EOL product data, so the language check was skipped.");
             }
 
-            const languagesUpToDate = scriptsNewProducts.areProductNamesUpToDate(eolData, "lang");
-            const osUpToDate = scriptsNewProducts.areProductNamesUpToDate(eolData, "os");
+            const languagesUpToDate = scriptsNewProducts.areProductNamesUpToDate(urlResponse, "lang");
+            const osUpToDate = scriptsNewProducts.areProductNamesUpToDate(urlResponse, "os");
 
             if (languagesUpToDate) {
               console.log("No updates to language names are needed")
