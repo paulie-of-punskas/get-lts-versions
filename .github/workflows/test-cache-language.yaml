@@ -103,10 +103,12 @@ jobs:
         uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8.0.0
         with:
           script: |
-            const scripts = require('.github/workflows/scripts/check_caches.js');
-            const getCachesResult = await scripts.getCaches();
+            const scriptsUtils = require('.github/workflows/scripts/utils.js');
+            const scriptsCache = require('.github/workflows/scripts/check_caches.js');
+
+            const urlResponse = await scriptsUtils.sendGetRequestToURL("https://endoflife.date/api/v1/products/");
 
             // expect 'lts-versions-lang-go' and 'lts-versions-lang-python' to exist
             // that includes cache "from" main and other branches
-            await scripts.checkCache(getCachesResult, "lts-versions-lang-go");
-            await scripts.checkCache(getCachesResult, "lts-versions-lang-python");
+            await scriptsCache.checkCache(urlResponse, "lts-versions-lang-go");
+            await scriptsCache.checkCache(urlResponse, "lts-versions-lang-python");

@@ -8,6 +8,7 @@ on:
       - 'get-lts-versions'
       - '.github/workflows/test-cache-os.yaml'
       - '.github/workflows/scripts/check_caches.js'
+      - '.github/workflows/scripts/utils.js'
   workflow_dispatch:
 
 permissions:
@@ -119,9 +120,17 @@ jobs:
         uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8.0.0
         with:
           script: |
-            const scripts = require('.github/workflows/scripts/check_caches.js');
-            const getCachesResult = await scripts.getCaches();
+            const scriptsUtils = require('.github/workflows/scripts/utils.js');
+            const scriptsCache = require('.github/workflows/scripts/check_caches.js');
+
+            const urlResponse = await scriptsUtils.sendGetRequestToURL(
+              `https://api.github.com/repos/${process.env.GH_REPO}/actions/caches`,
+              [
+                ["Authorization", `Bearer ${process.env.GH_TOKEN}`],
+                ["X-GitHub-Api-Version", "2022-11-28"]
+              ]
+            );
 
             // expect "lts-versions-os-ubuntu" cache to exist
             // that includes cache "from" main and other branches
-            await scripts.checkCache(getCachesResult, "lts-versions-os-ubuntu");
+            await scriptsCache.checkCache(urlResponse, "lts-versions-os-ubuntu");
