@@ -106,7 +106,13 @@ jobs:
             const scriptsUtils = require('.github/workflows/scripts/utils.js');
             const scriptsCache = require('.github/workflows/scripts/check_caches.js');
 
-            const urlResponse = await scriptsUtils.sendGetRequestToURL("https://endoflife.date/api/v1/products/");
+            const urlResponse = await scriptsUtils.sendGetRequestToURL(
+              `https://api.github.com/repos/${process.env.GH_REPO}/actions/caches`,
+              [
+                ["Authorization", `Bearer ${process.env.GH_TOKEN}`],
+                ["X-GitHub-Api-Version", "2022-11-28"]
+              ]
+            );
 
             // expect 'lts-versions-lang-go' and 'lts-versions-lang-python' to exist
             // that includes cache "from" main and other branches
