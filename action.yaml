@@ -61,28 +61,34 @@ runs:
       run: |
         echo Parsed category: ${{ steps.lts-unified-name.outputs.parsed_category }}
         echo Parsed product name: ${{ steps.lts-unified-name.outputs.parsed_product_name }}
+        echo "CACHE_PATH=${{ github.workspace }}/.cache/${{ fromJSON(steps.lts-unified-name.outputs.parsed_category) }}-${{ fromJSON(steps.lts-unified-name.outputs.parsed_product_name) }}-${{ inputs.versions_to_fetch }}.json" >> $GITHUB_ENV
+        echo "CACHE_KEY=lts-versions-${{ fromJSON(steps.lts-unified-name.outputs.parsed_category) }}-${{ fromJSON(steps.lts-unified-name.outputs.parsed_product_name) }}-${{ inputs.versions_to_fetch }}" >> $GITHUB_ENV
 
     - name: Restore cache
       id: lts-cache
       uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
-        path: ${{ github.workspace }}/.cache/${{ fromJSON(steps.lts-unified-name.outputs.parsed_category) }}-${{ fromJSON(steps.lts-unified-name.outputs.parsed_product_name) }}-${{ inputs.versions_to_fetch }}.json
-        key: lts-versions-${{ fromJSON(steps.lts-unified-name.outputs.parsed_category) }}-${{ fromJSON(steps.lts-unified-name.outputs.parsed_product_name) }}-${{ inputs.versions_to_fetch }}
+        path: ${{ env.CACHE_PATH }}
+        key: ${{ env.CACHE_KEY }}
 
     - name: Check cache age and write it to GHA
       if: ${{ steps.lts-cache.outputs.cache-hit == 'true' }}
       id: cache-age
       shell: bash
-      run: $GITHUB_ACTION_PATH/get-lts-versions -write_to_gha=true -get_file_age=${{ github.workspace }}/.cache/${{ fromJSON(steps.lts-unified-name.outputs.parsed_category) }}-${{ fromJSON(steps.lts-unified-name.outputs.parsed_product_name) }}-${{ inputs.versions_to_fetch }}.json
+      run: $GITHUB_ACTION_PATH/get-lts-versions -write_to_gha=true -get_file_age=${{ env.CACHE_PATH }}
 
     - name: Print cache age
       shell: bash
       run: printf "Cache age - ${{ steps.cache-age.outputs.cache_file_age }}"
 
-    - name: Check if cache is older than 7 days
+    - name: Delete cache if it is older than 7 days
       if: ${{ steps.lts-cache.outputs.cache-hit == 'true' && steps.cache-age.outputs.cache_file_age > 7 }}
       shell: bash
-      run: printf "Cache is older than 7 days for ${{ steps.lts-unified-name.outputs.parsed_product_name }} - ${{ steps.cache-age.outputs.cache_file_age }}. It will be renewed."
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        printf "Cache is older than 7 days for ${{ steps.lts-unified-name.outputs.parsed_product_name }} - ${{ steps.cache-age.outputs.cache_file_age }}. It will be renewed."
+        gh cache delete ${{ env.CACHE_KEY }}
 
     - name: Update/create cache, extract EOL data and save it to GHA. Return cached EOL data.
       id: get-lts-versions
@@ -116,5 +122,5 @@ runs:
       if: ${{ (steps.lts-cache.outputs.cache-hit == 'true' && steps.cache-age.outputs.cache_file_age > 7) || steps.lts-cache.outputs.cache-hit == 'false' || steps.lts-cache.outputs.cache-hit == '' }}
       uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
       with:
-        path: ${{ github.workspace }}/.cache/${{ fromJSON(steps.lts-unified-name.outputs.parsed_category) }}-${{ fromJSON(steps.lts-unified-name.outputs.parsed_product_name) }}-${{ inputs.versions_to_fetch }}.json
-        key: lts-versions-${{ fromJSON(steps.lts-unified-name.outputs.parsed_category) }}-${{ fromJSON(steps.lts-unified-name.outputs.parsed_product_name) }}-${{ inputs.versions_to_fetch }}
+        path: ${{ env.CACHE_PATH }}
+        key: ${{ env.CACHE_KEY }}

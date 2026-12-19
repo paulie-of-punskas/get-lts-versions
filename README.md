@@ -12,7 +12,8 @@ an array with a long term support versions - see [Outputs](#outputs).
 If larger number of LTS is requested, then function returns max supported number of versions.
 
 # Requirements
-Linux x64 based runner. By default, GitHub Actions provides [Ubuntu based runners](https://github.com/actions/runner-images/tree/main).
+- Linux x64 based runner. By default, GitHub Actions provides [Ubuntu based runners](https://github.com/actions/runner-images/tree/main).
+- set `permissions` to `actions: write`. It's required for cache deletion.
 
 # Why should it be used?
 It's easy to lose track with patches, security updates and development of software. 

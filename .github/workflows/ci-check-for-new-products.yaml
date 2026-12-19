@@ -1,10 +1,10 @@
-name: Check for language updates
+name: CI - check for language updates
 description: Workflow checks if new languages were added to EOL API
 
 on:
   push:
     paths:
-      - '.github/workflows/check-for-new-products.yaml'
+      - '.github/workflows/ci-check-for-new-products.yaml'
   workflow_dispatch:
   schedule:
     - cron: "0 18 * * *"
@@ -25,14 +25,17 @@ jobs:
         uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8.0.0
         with:
           script: |
-            const script = require('.github/workflows/scripts/check_for_new_languages.js')
-            const eolData = await script.getAllEOLProducts();
-            if (!Array.isArray(eolData.result) || eolData.result.length === 0) {
+            const scriptsUtils = require('.github/workflows/scripts/utils.js');
+            const scriptsNewProducts = require('.github/workflows/scripts/check_for_new_products.js');
+
+            const urlResponse = await scriptsUtils.sendGetRequestToURL("https://endoflife.date/api/v1/products/");
+
+            if (!Array.isArray(urlResponse.result) || urlResponse.result.length === 0) {
               throw new Error("Could not fetch EOL product data, so the language check was skipped.");
             }
 
-            const languagesUpToDate = script.areProductNamesUpToDate(eolData, "lang");
-            const osUpToDate = script.areProductNamesUpToDate(eolData, "os");
+            const languagesUpToDate = scriptsNewProducts.areProductNamesUpToDate(urlResponse, "lang");
+            const osUpToDate = scriptsNewProducts.areProductNamesUpToDate(urlResponse, "os");
 
             if (languagesUpToDate) {
               console.log("No updates to language names are needed")
